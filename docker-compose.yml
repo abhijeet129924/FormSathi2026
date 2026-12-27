@@ -20,6 +20,7 @@ services:
       retries: 10
 
   api:
+    image: formsathi:latest
     build: .
     container_name: formsathi-api
     restart: unless-stopped
@@ -36,6 +37,7 @@ services:
       - ./storage:/app/storage
 
   dashboard:
+    image: formsathi:latest
     build: .
     container_name: formsathi-dashboard
     restart: unless-stopped
