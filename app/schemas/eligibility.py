@@ -2,12 +2,14 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas.applications import Language
 from app.schemas.agents import AgentSource
 
 
 class EligibilityRequest(BaseModel):
     application_id: int = Field(gt=0)
     conditions: list[str] = Field(min_length=1, max_length=20)
+    language: Language = "English"
 
     @field_validator("conditions")
     @classmethod
@@ -28,5 +30,6 @@ class EligibilityResult(BaseModel):
 class EligibilityResponse(EligibilityResult):
     assessment_id: int
     application_id: int
+    language: Language
     provider: str
     sources: list[AgentSource]

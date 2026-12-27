@@ -2,11 +2,14 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas.applications import Language
+
 
 class AgentRequest(BaseModel):
     application_id: int = Field(gt=0)
     question: str = Field(min_length=3, max_length=1000)
     mode: Literal["auto", "documents", "official_research"] = "auto"
+    language: Language = "English"
 
     @field_validator("question")
     @classmethod

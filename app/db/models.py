@@ -39,6 +39,10 @@ class Application(Base):
         "ChecklistItem", back_populates="application",
         cascade="all, delete-orphan"
     )
+    conversation_messages = relationship(
+        "ConversationMessage", back_populates="application",
+        cascade="all, delete-orphan"
+    )
 
 
 class Document(Base):
@@ -124,3 +128,21 @@ class FormDraft(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow
     )
+
+
+class ConversationMessage(Base):
+    __tablename__ = "conversation_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    application_id: Mapped[int] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE")
+    )
+    role: Mapped[str] = mapped_column(String(20), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    agent: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    provider: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow
+    )
+
+    application = relationship("Application", back_populates="conversation_messages")

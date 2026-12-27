@@ -15,6 +15,22 @@ router = APIRouter(prefix="/documents", tags=["Documents"])
 MAX_SIZE = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
 
 
+def classify_document(text: str, filename: str) -> str:
+    """Assign a transparent category using filename and extracted text cues."""
+
+    corpus = f"{filename} {text}".lower()
+    categories = (
+        ("scholarship", ("scholarship", "fellowship", "fee reimbursement")),
+        ("certificate", ("certificate", "caste certificate", "income certificate")),
+        ("college_admission", ("admission", "enrollment", "college")),
+        ("university_exam", ("examination form", "exam form", "semester", "university")),
+    )
+    for category, keywords in categories:
+        if any(keyword in corpus for keyword in keywords):
+            return category
+    return "application_form"
+
+
 @router.post("/upload")
 async def upload_document(
     application_id: int,
@@ -59,7 +75,7 @@ async def upload_document(
             application_id=application_id,
             filename=file.filename,
             file_path=str(file_path),
-            document_type="unknown",
+            document_type=classify_document(result["text"], file.filename or ""),
             extraction_status="completed",
         )
 
@@ -73,6 +89,7 @@ async def upload_document(
             filename=document.filename,
         )
 
+        application.status = "documents_uploaded"
         db.commit()
         db.refresh(document)
         
@@ -82,6 +99,7 @@ async def upload_document(
             "document_id": document.id,
             "indexed_chunks": chunk_count,
             "filename": document.filename,
+            "document_type": document.document_type,
             "pages": result["pages"],
             "extraction_method": result["method"]
         }

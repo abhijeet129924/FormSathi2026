@@ -11,7 +11,7 @@ __pycache__/
 .idea/
 storage/uploads/*
 storage/chroma/*
+storage/drafts/*
 logs/*
 !storage/uploads/.gitkeep
 !storage/chroma/.gitkeep
-!logs/.gitkeep

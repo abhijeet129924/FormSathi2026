@@ -10,6 +10,10 @@ from app.api.routes.documents import router as documents_router
 from app.api.routes.research import router as research_router
 from app.api.routes.agents import router as agents_router
 from app.api.routes.eligibility import router as eligibility_router
+from app.api.routes.applications import router as applications_router
+from app.api.routes.checklists import router as checklists_router
+from app.api.routes.forms import router as forms_router
+from app.api.routes.drafts import router as drafts_router
 
 
 
@@ -24,6 +28,10 @@ app.include_router(chat_router)
 app.include_router(research_router)
 app.include_router(agents_router)
 app.include_router(eligibility_router)
+app.include_router(applications_router)
+app.include_router(checklists_router)
+app.include_router(forms_router)
+app.include_router(drafts_router)
 
 
 @app.get("/")

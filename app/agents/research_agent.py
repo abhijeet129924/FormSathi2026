@@ -1,6 +1,7 @@
 from crewai import Agent
 
 from app.agents.llm import get_formsathi_llm
+from app.agents.tasks import official_research_task
 from app.services.research_service import search_official_sources
 from app.services.pii_redactor import redact_pii
 
@@ -23,8 +24,14 @@ class ResearchAgent:
             allow_delegation=False,
             max_iter=2,
         )
+        self.task_factory = official_research_task
 
-    def answer(self, question: str, application_id: int) -> dict:
+    def answer(
+        self,
+        question: str,
+        application_id: int,
+        language: str = "English",
+    ) -> dict:
         del application_id  # Kept for a consistent supervisor interface.
         sources = search_official_sources(question, top_k=5)
         if not sources:
@@ -40,6 +47,7 @@ class ResearchAgent:
         )
         prompt = f"""
 Answer the user's question using only these official-source results.
+Respond in {language}.
 Do not invent eligibility rules, fees, deadlines, or legal requirements.
 If the snippets do not establish an answer, say that the user should open the source.
 

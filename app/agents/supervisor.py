@@ -34,11 +34,17 @@ class SupervisorAgent:
             else "document"
         )
 
-    def answer(self, question: str, application_id: int, mode: str = "auto") -> dict:
+    def answer(
+        self,
+        question: str,
+        application_id: int,
+        mode: str = "auto",
+        language: str = "English",
+    ) -> dict:
         selected = self.choose_agent(question, mode)
         if selected == "research":
-            result = self.research_agent.answer(question, application_id)
+            result = self.research_agent.answer(question, application_id, language)
         else:
-            result = self.document_agent.answer(question, application_id)
+            result = self.document_agent.answer(question, application_id, language)
         result["agent"] = selected
         return result

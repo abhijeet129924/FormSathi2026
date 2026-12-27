@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     CHROMA_PERSIST_DIRECTORY: str = "./storage/chroma"
     UPLOAD_DIRECTORY: str = "./storage/uploads"
+    DRAFT_DIRECTORY: str = "./storage/drafts"
     MAX_UPLOAD_SIZE_MB: int = 15
 
     model_config = SettingsConfigDict(

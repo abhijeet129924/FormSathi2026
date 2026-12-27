@@ -19,5 +19,35 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build: .
+    container_name: formsathi-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: mysql+pymysql://formsathi_user:${MYSQL_PASSWORD}@mysql:3306/formsathi_db
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./storage:/app/storage
+
+  dashboard:
+    build: .
+    container_name: formsathi-dashboard
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      FORMSATHI_API_URL: http://api:8000
+    depends_on:
+      - api
+    command: ["uv", "run", "streamlit", "run", "dashboard/streamlit_app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    ports:
+      - "8501:8501"
+
 volumes:
   formsathi_mysql_data:

@@ -1,5 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.applications import Language
+
 
 class ChatRequest(BaseModel):
     """Question submitted to the document-grounded assistant."""
@@ -10,6 +12,7 @@ class ChatRequest(BaseModel):
         max_length=1000,
         description="Question to answer from the application's documents",
     )
+    language: Language = "English"
 
     @field_validator("question")
     @classmethod

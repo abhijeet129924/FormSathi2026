@@ -23,7 +23,11 @@ def assess_eligibility(
         raise HTTPException(status_code=404, detail="Application not found")
 
     try:
-        result = eligibility_agent.assess(application, request.conditions)
+        result = eligibility_agent.assess(
+            application,
+            request.conditions,
+            request.language,
+        )
         assessment = EligibilityAssessment(
             application_id=request.application_id,
             result=result["result"],
@@ -47,6 +51,7 @@ def assess_eligibility(
     return {
         "assessment_id": assessment.id,
         "application_id": assessment.application_id,
+        "language": request.language,
         "result": assessment.result,
         "explanation": assessment.explanation,
         "matched_conditions": assessment.matched_conditions or [],
