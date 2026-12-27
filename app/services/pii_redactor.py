@@ -32,4 +32,23 @@ def redact_pii(text: str) -> str:
         )
         text = pattern.sub(r"\1[PERSONAL INFORMATION REDACTED]", text)
 
+    # Also handle markdown-style fields returned by an LLM, for example:
+    # "* **Name:** ..." or "**Address:** ...".
+    markdown_labels = [
+        "Name",
+        "Mother's Name",
+        "Address",
+        "Email",
+        "Phone",
+        "Contact Number",
+        "Place of Birth",
+        "Residence",
+    ]
+    for label in markdown_labels:
+        pattern = re.compile(
+            rf"^(\s*(?:[-*]\s*)?(?:\*\*)?{re.escape(label)}(?:\*\*)?\s*:?(?:\*\*)?\s*)[^\n]+$",
+            re.IGNORECASE | re.MULTILINE,
+        )
+        text = pattern.sub(r"\1[PERSONAL INFORMATION REDACTED]", text)
+
     return text

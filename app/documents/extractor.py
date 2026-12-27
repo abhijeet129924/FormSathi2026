@@ -1,5 +1,5 @@
 
-import fitz
+import pymupdf
 import pytesseract
 
 from pathlib import Path
@@ -10,7 +10,7 @@ from io import BytesIO
 def extract_pdf_text(file_path: str) -> dict:
     """Extract text from a PDF, using OCR when necessary."""
 
-    document = fitz.open(file_path)
+    document = pymupdf.open(file_path)
     pages = []
     methods = set()
 

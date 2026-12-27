@@ -1,8 +1,23 @@
 
+import logging
+
 from groq import Groq
 from google import genai
 
 from app.core.config import settings
+
+
+logger = logging.getLogger(__name__)
+
+
+def _safe_error(error: Exception) -> str:
+    """Return a bounded provider error without leaking configured secrets."""
+
+    message = str(error)
+    for secret in (settings.GROQ_API_KEY, settings.GEMINI_API_KEY):
+        if secret:
+            message = message.replace(secret, "[REDACTED]")
+    return message[:500]
 
 
 def generate_with_groq(prompt: str) -> str:
@@ -58,7 +73,11 @@ def generate_answer(prompt: str) -> dict:
             }
 
         except Exception as error:
-            print(f"Groq request failed: {type(error).__name__}")
+            logger.warning(
+                "Groq request failed (%s): %s",
+                type(error).__name__,
+                _safe_error(error),
+            )
 
     if settings.GEMINI_API_KEY:
         try:
@@ -70,6 +89,11 @@ def generate_answer(prompt: str) -> dict:
             }
 
         except Exception as error:
-            print(f"Gemini request failed: {type(error).__name__}")
+            logger.warning(
+                "Gemini request failed (%s): %s",
+                type(error).__name__,
+                _safe_error(error),
+            )
 
+    logger.error("No usable LLM provider is configured or available")
     raise RuntimeError("All configured LLM providers failed")

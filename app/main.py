@@ -8,6 +8,8 @@ from app.db.database import engine
 from app.api.routes.chat import router as chat_router
 from app.api.routes.documents import router as documents_router
 from app.api.routes.research import router as research_router
+from app.api.routes.agents import router as agents_router
+from app.api.routes.eligibility import router as eligibility_router
 
 
 
@@ -20,6 +22,8 @@ app.include_router(documents_router)
 app.include_router(search_router)
 app.include_router(chat_router)
 app.include_router(research_router)
+app.include_router(agents_router)
+app.include_router(eligibility_router)
 
 
 @app.get("/")
